@@ -306,7 +306,10 @@ if(sharedBy){
 let metaText = "";
 if(type === "love"){
   const loveDetails = [];
-  if (msg) loveDetails.push(msg);
+  const legacyLoveMessage = !msg && name.trim() === "Cathye" && date.trim() === "2026"
+    ? "Strong & Courageous"
+    : msg;
+  if (legacyLoveMessage) loveDetails.push(legacyLoveMessage);
   if (date) loveDetails.push(date);
   metaText = [name, ...loveDetails].join("\n");
 }else if(type === "peace"){
