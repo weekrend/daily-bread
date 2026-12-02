@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daily Bread 🥖</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Daily Bread">
+<meta property="og:title" content="Daily Bread — A little encouragement for today">
+<meta property="og:description" content="A daily verse and personal words of encouragement to share with someone you care about.">
+<meta property="og:image" content="https://weekrend.github.io/daily-bread/assets/logo.png">
+<meta property="og:url" content="https://weekrend.github.io/daily-bread/">
+<meta name="twitter:card" content="summary">
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Inter:wght@300;400&display=swap');
@@ -201,7 +208,11 @@ body {
 (function () {
 const routeParams = new URLSearchParams(location.search);
 if (routeParams.has("i")) {
-  location.replace("customer.html?id=" + encodeURIComponent(routeParams.get("i") || ""));
+  const customerURL = new URL("customer.html", location.href);
+  customerURL.searchParams.set("id", routeParams.get("i") || "");
+  const sender = routeParams.get("sharedBy");
+  if (sender) customerURL.searchParams.set("sharedBy", sender);
+  location.replace(customerURL.toString());
   return;
 }
 
@@ -481,16 +492,53 @@ document.getElementById("ref").innerText = selected.ref;
 verseEl.style.opacity = 1;
 
 /* SHARE */
-function sharePage() {
-  const url = new URL(window.location.href);
-  url.searchParams.set("sharedBy", name);
+async function sharePage() {
+  let customerID = params.get("cid") || "";
+  if (!customerID) {
+    try {
+      const response = await fetch("customers.json", { cache: "no-store" });
+      if (response.ok) {
+        const customers = await response.json();
+        const match = Object.entries(customers).find(([, customer]) =>
+          customer.name === name &&
+          customer.type === type &&
+          (customer.msg || "") === msg &&
+          (customer.date || "") === date
+        );
+        if (match) customerID = match[0];
+      }
+    } catch (error) {
+      // Fall back to the original legacy URL if the registry is unavailable.
+    }
+  }
+
+  const shareText = name
+    ? `${name} shared a Daily Bread message with you 🌾`
+    : "Here's today's Daily Bread 🌾";
+  const url = customerID ? new URL("./", window.location.href) : new URL(window.location.href);
+  if (customerID) url.searchParams.set("i", customerID);
+  if (name) url.searchParams.set("sharedBy", name);
   const link = url.toString();
 
   if (navigator.share) {
-    navigator.share({ title:"Daily Bread", url:link });
-  } else {
-    navigator.clipboard.writeText(link);
-    alert("Link copied!");
+    try {
+      await navigator.share({
+        title: "Daily Bread",
+        text: shareText,
+        url: link
+      });
+      return;
+    } catch (error) {
+      // Do not copy the link if the customer intentionally closes the share sheet.
+      if (error.name === "AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(`${shareText}\n${link}`);
+    alert("Sharing is unavailable here, so the message and link were copied.");
+  } catch (error) {
+    window.prompt("Copy this message to share:", `${shareText}\n${link}`);
   }
 }
 window.sharePage = sharePage;
