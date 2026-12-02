@@ -44,6 +44,9 @@
           type: customer.type,
           t: encodeToken(customer.name + "|" + customer.type + "|" + SECRET)
         });
+        params.set("cid", id);
+        const sharedBy = new URLSearchParams(location.search).get("sharedBy");
+        if (sharedBy) params.set("sharedBy", sharedBy);
         if (customer.date) params.set("date", customer.date);
         if (customer.msg) params.set("msg", customer.msg);
         location.replace("index.html?" + params.toString());
