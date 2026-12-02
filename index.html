@@ -305,11 +305,14 @@ if(sharedBy){
 /* META */
 let metaText = "";
 if(type === "love"){
-  metaText = name + (date ? "\n" + date : "");
+  const loveDetails = [];
+  if (msg) loveDetails.push(msg);
+  if (date) loveDetails.push(date);
+  metaText = [name, ...loveDetails].join("\n");
 }else if(type === "peace"){
   metaText = name + "\n" + (msg || "Be still");
 }else if(type === "strength"){
-  metaText = name + "\n" + (msg || "Faith Over Fear");
+  metaText = name + "\n" + (msg || "Be Strong & Courageous");
 }else{
   metaText = name + "\n" + (msg || "Trust His Plan");
 }
