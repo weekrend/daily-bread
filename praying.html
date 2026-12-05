@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta property="og:title" content="Daily Bread Praying Board">
+  <meta property="og:description" content="Shared prayer requests from the Daily Bread community.">
+  <title>Daily Bread — Praying Board</title>
+  <style>
+    :root {
+      --gold: #b58b3a;
+      --ink: #302f3c;
+      --muted: #777582;
+      --line: #e9e5ed;
+      --surface: rgba(255,255,255,.95);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 14px 36px;
+      color: var(--ink);
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(181,139,58,.12), transparent 28%),
+        linear-gradient(160deg, #f2efff 0%, #fbfaf7 48%, #f5f0e7 100%);
+    }
+    main { width: 100%; max-width: 680px; margin: 0 auto; }
+    .brandbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 4px 0 22px;
+      color: #72707d;
+      font-size: 13px;
+      letter-spacing: .3px;
+    }
+    .brandbar img { width: 28px; height: 28px; object-fit: contain; }
+    .panel {
+      margin: 14px 0;
+      padding: clamp(20px, 5vw, 32px);
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: 0 14px 34px rgba(48,47,60,.08);
+    }
+    .hero { text-align: center; }
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #f5efdf;
+      color: #856827;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 14px 0 9px; font-family: Georgia, serif; font-size: clamp(28px, 6vw, 38px); font-weight: 500; }
+    h2 { margin: 0; font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
+    .subtitle { max-width: 500px; margin: 0 auto; color: var(--muted); line-height: 1.6; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .board-date { color: var(--muted); font-size: 12px; text-align: right; }
+    #prayers { margin-top: 18px; }
+    .request {
+      margin: 11px 0;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--gold);
+      border-radius: 13px;
+      background: #fff;
+      overflow-wrap: anywhere;
+    }
+    .request-heading { margin-bottom: 7px; color: #655b7e; font-size: 14px; font-weight: 700; }
+    .request-message { margin: 0; color: #3e3b48; line-height: 1.6; white-space: pre-wrap; }
+    .prayer-image {
+      display: block;
+      width: 100%;
+      max-height: 320px;
+      margin-top: 12px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+    .policy-note {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border: 1px solid #e8dfc9;
+      border-radius: 13px;
+      background: rgba(255,255,255,.72);
+      color: #6f6248;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .empty-state {
+      padding: 28px 16px;
+      border: 1px dashed #d9d3e2;
+      border-radius: 14px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+    #status { margin-top: 12px; color: var(--muted); text-align: center; font-size: 13px; }
+    #emailForm { border-top: 3px solid var(--gold); }
+    .identity {
+      display: inline-block;
+      margin: 13px 0 4px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f1eef9;
+      color: #5d5279;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    label { display: block; margin: 16px 0 7px; font-size: 14px; font-weight: 600; }
+    input, textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d8d4de;
+      border-radius: 12px;
+      outline-color: var(--gold);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    textarea {
+      min-height: 125px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      margin-top: 13px;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: #37334a;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease, transform .15s ease;
+    }
+    button:hover { background: #514968; transform: translateY(-1px); }
+    .email-note { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .readonly-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f7f5fc;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .brand-footer { padding: 16px 0 0; color: #96939f; text-align: center; font-size: 12px; }
+    @media (max-width: 480px) {
+      body { padding: 12px 10px 26px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .board-date { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="brandbar">
+    <img src="assets/logo.png" alt="">
+    <span>Weekrend Project · Daily Bread</span>
+  </header>
+
+  <section class="panel hero">
+    <span class="eyebrow">Daily Bread Community</span>
+    <h1>Praying Board</h1>
+    <p class="subtitle">You are not alone. See the prayer requests shared with our community.</p>
+  </section>
+
+  <aside class="policy-note">
+    Please send us an update if you would like your prayer request to remain on the board. If there is no update for seven days, we will consider it resolved and remove it from the public board.
+  </aside>
+
+  <section class="panel">
+    <div class="section-heading">
+      <h2>Prayer requests</h2>
+      <span class="board-date" id="boardDate"></span>
+    </div>
+    <div id="prayers" aria-live="polite"></div>
+  </section>
+
+  <div id="readonlyNote" class="readonly-note" hidden>
+    This shared QR is view-only. You can read the prayer board here.
+  </div>
+
+  <section id="emailForm" class="panel" hidden>
+    <h2>Share a prayer request</h2>
+    <p id="identity" class="identity"></p>
+    <label for="prayerEmail">Your email address</label>
+    <input id="prayerEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+    <label for="prayerMessage">What would you like us to pray about?</label>
+    <textarea id="prayerMessage" maxlength="600" placeholder="Write your prayer request"></textarea>
+    <button id="emailButton" type="button" onclick="emailPrayerRequest()">Email my prayer request</button>
+    <p class="email-note">Your email app will open so you can review and send it to Weekrend Project. Requests and updates are reviewed and added manually; please send an update within seven days to keep a request active.</p>
+  </section>
+
+    <footer class="brand-footer">Weekrend Project · Daily Bread</footer>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const types = {
+      love: "Love",
+      peace: "Peace",
+      strength: "Strength",
+      guidance: "Guidance"
+    };
+    const customerName = params.get("name") || "";
+    const type = params.get("type") || "";
+    const personalizedVisit =
+      params.get("from") === "customer" &&
+      params.get("personalized") === "1" &&
+      Boolean(customerName) &&
+      Boolean(types[type]);
+
+    function easternDateKey(value) {
+      if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+      const date = value instanceof Date ? value : new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(date);
+      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    function dayNumber(dateKey) {
+      const [year, month, day] = dateKey.split("-").map(Number);
+      return Date.UTC(year, month - 1, day) / 86400000;
+    }
+
+    function isPrayerActive(prayer, boardUpdatedDate, todayKey) {
+      const lastUpdate = easternDateKey(prayer.updatedAt || prayer.createdAt || boardUpdatedDate);
+      if (!lastUpdate) return false;
+      const ageInDays = dayNumber(todayKey) - dayNumber(lastUpdate);
+      return ageInDays >= 0 && ageInDays < 7;
+    }
+
+    function safePhotoURL(photo) {
+      const value = String(photo || "").trim();
+      if (!value) return "";
+      try {
+        const url = new URL(value, location.href);
+        if (url.protocol === "https:" || url.origin === location.origin) return url.href;
+      } catch (error) {
+        // Ignore invalid or unsafe photo paths.
+      }
+      return "";
+    }
+
+    function renderBoard(data) {
+      const list = document.getElementById("prayers");
+      list.replaceChildren();
+
+      const allPrayers = Array.isArray(data.prayers) ? data.prayers : [];
+      const todayKey = easternDateKey(new Date());
+      const prayers = allPrayers.filter(prayer => isPrayerActive(prayer, data.updatedDate, todayKey));
+      const hiddenCount = allPrayers.length - prayers.length;
+      if (!prayers.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = hiddenCount
+          ? "There are no active prayer requests right now. Please check back soon."
+          : "No prayer requests are listed yet. Please check back soon.";
+        list.appendChild(empty);
+      }
+
+      for (const prayer of prayers) {
+        const item = document.createElement("div");
+        item.className = "request";
+        const heading = document.createElement("div");
+        heading.className = "request-heading";
+        const typeText = types[prayer.type] || "Daily Bread";
+        heading.textContent = `${prayer.name ? prayer.name + " · " : ""}${typeText} praying about`;
+        const message = document.createElement("p");
+        message.className = "request-message";
+        message.textContent = prayer.message || "";
+        item.append(heading, message);
+
+        const photoURL = safePhotoURL(prayer.photo);
+        if (photoURL) {
+          const image = document.createElement("img");
+          image.className = "prayer-image";
+          image.src = photoURL;
+          image.alt = `Prayer request photo for ${prayer.name || typeText}`;
+          image.loading = "lazy";
+          item.appendChild(image);
+        }
+
+        list.appendChild(item);
+      }
+
+      document.getElementById("boardDate").textContent =
+        data.updatedDate ? `Board updated: ${data.updatedDate} · US Eastern` : "US Eastern time";
+    }
+
+    async function loadBoard() {
+      try {
+        const response = await fetch("praying-board.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Prayer board unavailable");
+        renderBoard(await response.json());
+      } catch (error) {
+        document.getElementById("prayers").textContent =
+          "The prayer board is temporarily unavailable.";
+      }
+    }
+
+    function emailPrayerRequest() {
+      const emailInput = document.getElementById("prayerEmail");
+      const email = emailInput.value.trim();
+      const message = document.getElementById("prayerMessage").value.trim();
+      if (!email || !emailInput.checkValidity()) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+      if (!message) {
+        alert("Please enter your prayer request.");
+        return;
+      }
+
+      const subject = `Daily Bread prayer request — ${types[type]}`;
+      const body = [
+        "Prayer request for the Daily Bread community",
+        `Name: ${customerName}`,
+        `Type: ${types[type]}`,
+        `Email: ${email}`,
+        "",
+        message
+      ].join("\n");
+      const mailto = `mailto:weekrendproject@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
+    }
+
+    if (personalizedVisit) {
+      document.getElementById("emailForm").hidden = false;
+      document.getElementById("identity").textContent =
+        `${customerName} · ${types[type]}${params.get("product") ? " · " + params.get("product") : ""}`;
+    } else {
+      document.getElementById("readonlyNote").hidden = false;
+    }
+
+    loadBoard();
+  </script>
+</body>
+</html>
