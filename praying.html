@@ -243,7 +243,7 @@
         item.className = `request request--${types[typeKey] ? typeKey : "default"}`;
         const heading = document.createElement("div");
         heading.className = "request-heading";
-        heading.textContent = `${prayer.name ? prayer.name + " · " : ""}${typeText} praying about`;
+        heading.textContent = `${typeText}${prayer.name ? " - " + prayer.name : ""} is asking for prayer about`;
         const message = document.createElement("p");
         message.className = "request-message";
         message.textContent = prayer.message || "";
