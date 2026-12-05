@@ -193,7 +193,7 @@ body {
   <div class="mug-row" id="mugImages"></div>
 
   <a href="https://www.etsy.com/shop/WeekrendProject" target="_blank">
-    <button class="share-btn">Get Your Daily Bread Mug ☕</button>
+    <button id="etsyBtn" class="share-btn">Get Your Daily Bread Mug ☕</button>
   </a>
 
   <div class="footer-brand">
@@ -207,7 +207,27 @@ body {
 <script>
 (function () {
 const routeParams = new URLSearchParams(location.search);
-if (routeParams.has("i")) {
+const notPersonalizedIDs = {
+  "sTyZkrnv_KvY": { type: "love", product: "Mug" },
+  "gWc1CFagAQRG": { type: "love", product: "KeyChain" },
+  "1PU3KjIY1a1n": { type: "peace", product: "Mug" },
+  "yOBso2DVIsD4": { type: "peace", product: "KeyChain" },
+  "7_CFFJcrjYrR": { type: "strength", product: "Mug" },
+  "768FbdG99I9K": { type: "strength", product: "KeyChain" },
+  "_xwv583xhAo4": { type: "guidance", product: "Mug" },
+  "etBHpAK9P-mQ": { type: "guidance", product: "KeyChain" },
+  // Keep the earlier fixed IDs working if any were already printed.
+  "NP-LM": { type: "love", product: "Mug" },
+  "NP-LK": { type: "love", product: "KeyChain" },
+  "NP-PM": { type: "peace", product: "Mug" },
+  "NP-PK": { type: "peace", product: "KeyChain" },
+  "NP-SM": { type: "strength", product: "Mug" },
+  "NP-SK": { type: "strength", product: "KeyChain" },
+  "NP-GM": { type: "guidance", product: "Mug" },
+  "NP-GK": { type: "guidance", product: "KeyChain" }
+};
+const fixedNotPersonalized = notPersonalizedIDs[routeParams.get("i") || ""];
+if (routeParams.has("i") && !fixedNotPersonalized) {
   const customerURL = new URL("customer.html", location.href);
   customerURL.searchParams.set("id", routeParams.get("i") || "");
   const sender = routeParams.get("sharedBy");
@@ -217,6 +237,18 @@ if (routeParams.has("i")) {
 }
 
 const SECRET = "dailybread_secret_key";
+const notPersonalizedTypes = {
+  "np-love": "love",
+  "np-peace": "peace",
+  "np-strength": "strength",
+  "np-guidance": "guidance"
+};
+const defaultMessages = {
+  love: "Loved by God, guided by grace.",
+  peace: "Be still",
+  strength: "Be Strong & Courageous",
+  guidance: "Trust His Plan"
+};
 
 function encodeToken(value) {
   const bytes = new TextEncoder().encode(value);
@@ -231,17 +263,26 @@ function validateToken(name, type, token) {
   return expected === token;
 }
 
-const params = new URLSearchParams(location.search);
-
-const name = params.get("name") || "";
-const type = params.get("type") || "peace";
+const params = routeParams;
+const notPersonalized = Boolean(fixedNotPersonalized) || params.has("np");
+const notPersonalizedType = params.has("np") ? notPersonalizedTypes[params.get("np")] : "";
+const type = fixedNotPersonalized
+  ? fixedNotPersonalized.type
+  : (notPersonalized ? notPersonalizedType : (params.get("type") || "peace"));
+const name = notPersonalized ? "" : (params.get("name") || "");
 const token = params.get("t") || "";
-const date = params.get("date") || "";
-const msg = params.get("msg") || "";
+const date = notPersonalized ? "" : (params.get("date") || "");
+const msg = notPersonalized ? (defaultMessages[type] || "") : (params.get("msg") || "");
 const sharedBy = params.get("sharedBy") || "";
+const sharedMode = Boolean(sharedBy) || params.get("shared") === "1";
+const product = fixedNotPersonalized
+  ? fixedNotPersonalized.product
+  : (notPersonalized
+  ? (params.get("p") === "k" ? "KeyChain" : "Mug")
+  : (params.get("product") === "KeyChain" ? "KeyChain" : "Mug"));
 
-// Keep validating existing printed links with their original token.
-if (!name || !type || !validateToken(name, type, token)) {
+// Not-personalized links use fixed type IDs; personalized and legacy links still validate their token.
+if (!type || (!notPersonalized && (!name || !validateToken(name, type, token)))) {
   window.location.replace("invalid.html");
   return;
 }
@@ -283,10 +324,10 @@ const mugSets = {
 };
   
 /* TITLE */
-if(sharedBy){
-  // Title
-  document.getElementById("title").innerText =
-    "✝️ DAILY BREAD 🥖 for you today\nshared by " + sharedBy;
+if(sharedMode){
+  document.getElementById("title").innerText = sharedBy
+    ? "✝️ DAILY BREAD 🥖 for you today\nshared by " + sharedBy
+    : "✝️ DAILY BREAD 🥖 for you today";
 
   // Hide unnecessary
   document.getElementById("name").style.display = "none";
@@ -295,19 +336,24 @@ if(sharedBy){
 
   document.getElementById("ctaCard").style.display = "block";
 
-  document.getElementById("ctaText").innerHTML =
-    'Enjoy your coffee with fresh <b>"Daily Bread"</b> every day ☕';
+  document.getElementById("ctaText").innerHTML = product === "KeyChain"
+    ? 'Carry your <b>"Daily Bread"</b> encouragement with you 🌾'
+    : 'Enjoy your coffee with fresh <b>"Daily Bread"</b> every day ☕';
+  document.getElementById("etsyBtn").innerText = product === "KeyChain"
+    ? "Get Your Daily Bread KeyChain 🔑"
+    : "Get Your Daily Bread Mug ☕";
 
   const container = document.getElementById("mugImages");
   container.innerHTML = "";
 
-  const img = document.createElement("img");
-  img.src = mugSets[type] || mugSets["peace"];
-  img.style.width = "100%";
-  img.style.maxWidth = "320px";
-  img.style.borderRadius = "14px";
-
-  container.appendChild(img);
+  if (product === "Mug") {
+    const img = document.createElement("img");
+    img.src = mugSets[type] || mugSets["peace"];
+    img.style.width = "100%";
+    img.style.maxWidth = "320px";
+    img.style.borderRadius = "14px";
+    container.appendChild(img);
+  }
 } else {
   document.getElementById("title").innerText =
     (icons[type] || "🍞") + " DAILY BREAD";
@@ -322,13 +368,13 @@ if(type === "love"){
     : msg;
   if (legacyLoveMessage) loveDetails.push(legacyLoveMessage);
   if (date) loveDetails.push(date);
-  metaText = [name, ...loveDetails].join("\n");
+  metaText = [name, ...loveDetails].filter(Boolean).join("\n");
 }else if(type === "peace"){
-  metaText = name + "\n" + (msg || "Be still");
+  metaText = [name, msg || defaultMessages.peace].filter(Boolean).join("\n");
 }else if(type === "strength"){
-  metaText = name + "\n" + (msg || "Be Strong & Courageous");
+  metaText = [name, msg || defaultMessages.strength].filter(Boolean).join("\n");
 }else{
-  metaText = name + "\n" + (msg || "Trust His Plan");
+  metaText = [name, msg || defaultMessages.guidance].filter(Boolean).join("\n");
 }
 document.getElementById("name").innerText = metaText;
 
@@ -493,31 +539,47 @@ verseEl.style.opacity = 1;
 
 /* SHARE */
 async function sharePage() {
-  let customerID = params.get("cid") || "";
-  if (!customerID) {
-    try {
-      const response = await fetch("customers.json", { cache: "no-store" });
-      if (response.ok) {
-        const customers = await response.json();
-        const match = Object.entries(customers).find(([, customer]) =>
-          customer.name === name &&
-          customer.type === type &&
-          (customer.msg || "") === msg &&
-          (customer.date || "") === date
-        );
-        if (match) customerID = match[0];
+  let url;
+  let shareText;
+
+  if (notPersonalized) {
+    url = new URL("./", window.location.href);
+    const fixedID = fixedNotPersonalized
+      ? params.get("i")
+      : Object.keys(notPersonalizedIDs).find(id =>
+          notPersonalizedIDs[id].type === type && notPersonalizedIDs[id].product === product);
+    url.searchParams.set("i", fixedID);
+    url.searchParams.set("shared", "1");
+    shareText = "A daily message with you 🌾";
+  } else {
+    let customerID = params.get("cid") || "";
+    if (!customerID) {
+      try {
+        const response = await fetch("customers.json", { cache: "no-store" });
+        if (response.ok) {
+          const customers = await response.json();
+          const match = Object.entries(customers).find(([, customer]) =>
+            customer.name === name &&
+            customer.type === type &&
+            (customer.msg || "") === msg &&
+            (customer.date || "") === date &&
+            (customer.product || "Mug") === product
+          );
+          if (match) customerID = match[0];
+        }
+      } catch (error) {
+        // Fall back to the original legacy URL if the registry is unavailable.
       }
-    } catch (error) {
-      // Fall back to the original legacy URL if the registry is unavailable.
     }
+
+    url = customerID ? new URL("./", window.location.href) : new URL(window.location.href);
+    if (customerID) url.searchParams.set("i", customerID);
+    if (name) url.searchParams.set("sharedBy", name);
+    shareText = name
+      ? `${name} shared a Daily Bread message with you 🌾`
+      : "A daily message with you 🌾";
   }
 
-  const shareText = name
-    ? `${name} shared a Daily Bread message with you 🌾`
-    : "Here's today's Daily Bread 🌾";
-  const url = customerID ? new URL("./", window.location.href) : new URL(window.location.href);
-  if (customerID) url.searchParams.set("i", customerID);
-  if (name) url.searchParams.set("sharedBy", name);
   const link = url.toString();
 
   if (navigator.share) {
