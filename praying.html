@@ -64,15 +64,21 @@
     .board-date { color: var(--muted); font-size: 12px; text-align: right; }
     #prayers { margin-top: 18px; }
     .request {
+      --request-bg: #fff;
+      --request-accent: var(--gold);
       margin: 11px 0;
       padding: 16px 18px;
       border: 1px solid var(--line);
-      border-left: 3px solid var(--gold);
+      border-left: 3px solid var(--request-accent);
       border-radius: 13px;
-      background: #fff;
+      background: var(--request-bg);
       overflow-wrap: anywhere;
     }
-    .request-heading { margin-bottom: 7px; color: #655b7e; font-size: 14px; font-weight: 700; }
+    .request--love { --request-bg: #fff1f3; --request-accent: #c65d78; }
+    .request--peace { --request-bg: #eff8f2; --request-accent: #4f9270; }
+    .request--strength { --request-bg: #fff6e8; --request-accent: #c48732; }
+    .request--guidance { --request-bg: #f3f0ff; --request-accent: #7866ae; }
+    .request-heading { margin-bottom: 7px; color: var(--request-accent); font-size: 14px; font-weight: 700; }
     .request-message { margin: 0; color: #3e3b48; line-height: 1.6; white-space: pre-wrap; }
     .prayer-image {
       display: block;
@@ -81,16 +87,6 @@
       margin-top: 12px;
       border-radius: 12px;
       object-fit: cover;
-    }
-    .policy-note {
-      margin: 14px 0;
-      padding: 14px 16px;
-      border: 1px solid #e8dfc9;
-      border-radius: 13px;
-      background: rgba(255,255,255,.72);
-      color: #6f6248;
-      font-size: 13px;
-      line-height: 1.55;
     }
     .empty-state {
       padding: 28px 16px;
@@ -173,10 +169,6 @@
     <p class="subtitle">You are not alone. See the prayer requests shared with our community.</p>
   </section>
 
-  <aside class="policy-note">
-    Please send us an update if you would like your prayer request to remain on the board. If there is no update for seven days, we will consider it resolved and remove it from the public board.
-  </aside>
-
   <section class="panel">
     <div class="section-heading">
       <h2>Prayer requests</h2>
@@ -197,7 +189,7 @@
     <label for="prayerMessage">What would you like us to pray about?</label>
     <textarea id="prayerMessage" maxlength="600" placeholder="Write your prayer request"></textarea>
     <button id="emailButton" type="button" onclick="emailPrayerRequest()">Email my prayer request</button>
-    <p class="email-note">Your email app will open so you can review and send it to Weekrend Project. Requests and updates are reviewed and added manually; please send an update within seven days to keep a request active.</p>
+    <p class="email-note">Your email app will open so you can review and send it to Weekrend Project. Requests and updates are reviewed and added manually.</p>
   </section>
 
     <footer class="brand-footer">Weekrend Project · Daily Bread</footer>
@@ -219,32 +211,6 @@
       Boolean(customerName) &&
       Boolean(types[type]);
 
-    function easternDateKey(value) {
-      if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-      const date = value instanceof Date ? value : new Date(value);
-      if (Number.isNaN(date.getTime())) return "";
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/New_York",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).formatToParts(date);
-      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-      return `${values.year}-${values.month}-${values.day}`;
-    }
-
-    function dayNumber(dateKey) {
-      const [year, month, day] = dateKey.split("-").map(Number);
-      return Date.UTC(year, month - 1, day) / 86400000;
-    }
-
-    function isPrayerActive(prayer, boardUpdatedDate, todayKey) {
-      const lastUpdate = easternDateKey(prayer.updatedAt || prayer.createdAt || boardUpdatedDate);
-      if (!lastUpdate) return false;
-      const ageInDays = dayNumber(todayKey) - dayNumber(lastUpdate);
-      return ageInDays >= 0 && ageInDays < 7;
-    }
-
     function safePhotoURL(photo) {
       const value = String(photo || "").trim();
       if (!value) return "";
@@ -262,24 +228,21 @@
       list.replaceChildren();
 
       const allPrayers = Array.isArray(data.prayers) ? data.prayers : [];
-      const todayKey = easternDateKey(new Date());
-      const prayers = allPrayers.filter(prayer => isPrayerActive(prayer, data.updatedDate, todayKey));
-      const hiddenCount = allPrayers.length - prayers.length;
+      const prayers = allPrayers;
       if (!prayers.length) {
         const empty = document.createElement("p");
         empty.className = "empty-state";
-        empty.textContent = hiddenCount
-          ? "There are no active prayer requests right now. Please check back soon."
-          : "No prayer requests are listed yet. Please check back soon.";
+        empty.textContent = "No prayer requests are listed yet. Please check back soon.";
         list.appendChild(empty);
       }
 
       for (const prayer of prayers) {
         const item = document.createElement("div");
-        item.className = "request";
+        const typeKey = String(prayer.type || "").trim().toLowerCase();
+        const typeText = types[typeKey] || "Daily Bread";
+        item.className = `request request--${types[typeKey] ? typeKey : "default"}`;
         const heading = document.createElement("div");
         heading.className = "request-heading";
-        const typeText = types[prayer.type] || "Daily Bread";
         heading.textContent = `${prayer.name ? prayer.name + " · " : ""}${typeText} praying about`;
         const message = document.createElement("p");
         message.className = "request-message";
