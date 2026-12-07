@@ -188,8 +188,9 @@
     <input id="prayerEmail" type="email" autocomplete="email" required placeholder="you@example.com">
     <label for="prayerMessage">What would you like us to pray about?</label>
     <textarea id="prayerMessage" maxlength="600" placeholder="Write your prayer request"></textarea>
-    <button id="emailButton" type="button" onclick="emailPrayerRequest()">Email my prayer request</button>
-    <p class="email-note">Your email app will open so you can review and send it to Weekrend Project. Requests and updates are reviewed and added manually.</p>
+    <button id="emailButton" type="button" onclick="emailPrayerRequest()">Open email draft</button>
+    <p id="emailStatus" class="email-note" role="status" aria-live="polite">This prepares a draft addressed to Weekrend Project. You must press Send in your email app to deliver it.</p>
+    <a id="gmailFallback" class="email-note" href="#" target="_blank" rel="noopener noreferrer" hidden>Open the draft in Gmail instead</a>
   </section>
 
     <footer class="brand-footer">Weekrend Project · Daily Bread</footer>
@@ -300,6 +301,19 @@
         message
       ].join("\n");
       const mailto = `mailto:weekrendproject@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const gmailURL = new URL("https://mail.google.com/mail/");
+      gmailURL.searchParams.set("view", "cm");
+      gmailURL.searchParams.set("fs", "1");
+      gmailURL.searchParams.set("to", "weekrendproject@gmail.com");
+      gmailURL.searchParams.set("su", subject);
+      gmailURL.searchParams.set("body", body);
+
+      const status = document.getElementById("emailStatus");
+      status.textContent = "Your email app should open a draft. Press Send there to deliver it. If nothing opens, use the Gmail link below.";
+      const gmailFallback = document.getElementById("gmailFallback");
+      gmailFallback.href = gmailURL.toString();
+      gmailFallback.hidden = false;
+
       window.location.href = mailto;
     }
 
