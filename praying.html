@@ -97,57 +97,7 @@
       line-height: 1.6;
     }
     #status { margin-top: 12px; color: var(--muted); text-align: center; font-size: 13px; }
-    #emailForm { border-top: 3px solid var(--gold); }
-    .identity {
-      display: inline-block;
-      margin: 13px 0 4px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: #f1eef9;
-      color: #5d5279;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    label { display: block; margin: 16px 0 7px; font-size: 14px; font-weight: 600; }
-    input, textarea {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #d8d4de;
-      border-radius: 12px;
-      outline-color: var(--gold);
-      background: #fff;
-      color: var(--ink);
-      font: inherit;
-    }
-    textarea {
-      min-height: 125px;
-      line-height: 1.5;
-      resize: vertical;
-    }
-    button {
-      width: 100%;
-      margin-top: 13px;
-      padding: 13px 16px;
-      border: 0;
-      border-radius: 12px;
-      background: #37334a;
-      color: #fff;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background .15s ease, transform .15s ease;
-    }
-    button:hover { background: #514968; transform: translateY(-1px); }
-    .email-note { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .readonly-note {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #f7f5fc;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
+    .contact-note { margin: 14px 0 0; color: var(--muted); line-height: 1.6; }
     .brand-footer { padding: 16px 0 0; color: #96939f; text-align: center; font-size: 12px; }
     @media (max-width: 480px) {
       body { padding: 12px 10px 26px; }
@@ -177,41 +127,21 @@
     <div id="prayers" aria-live="polite"></div>
   </section>
 
-  <div id="readonlyNote" class="readonly-note" hidden>
-    This shared QR is view-only. You can read the prayer board here.
-  </div>
-
-  <section id="emailForm" class="panel" hidden>
+  <section class="panel">
     <h2>Share a prayer request</h2>
-    <p id="identity" class="identity"></p>
-    <label for="prayerEmail">Your email address</label>
-    <input id="prayerEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-    <label for="prayerMessage">What would you like us to pray about?</label>
-    <textarea id="prayerMessage" maxlength="600" placeholder="Write your prayer request"></textarea>
-    <button id="emailButton" type="button" onclick="emailPrayerRequest()">Open email draft</button>
-    <p id="emailStatus" class="email-note" role="status" aria-live="polite">This prepares a draft addressed to Weekrend Project. You must press Send in your email app to deliver it.</p>
-    <a id="gmailFallback" class="email-note" href="#" target="_blank" rel="noopener noreferrer" hidden>Open the draft in Gmail instead</a>
+    <p class="contact-note">Please email your prayer request directly to <strong>weekrendproject@gmail.com</strong>. Our team reviews requests and adds them to the board manually.</p>
   </section>
 
     <footer class="brand-footer">Weekrend Project · Daily Bread</footer>
   </main>
 
   <script>
-    const params = new URLSearchParams(location.search);
     const types = {
       love: "Love",
       peace: "Peace",
       strength: "Strength",
       guidance: "Guidance"
     };
-    const customerName = params.get("name") || "";
-    const type = params.get("type") || "";
-    const personalizedVisit =
-      params.get("from") === "customer" &&
-      params.get("personalized") === "1" &&
-      Boolean(customerName) &&
-      Boolean(types[type]);
-
     function safePhotoURL(photo) {
       const value = String(photo || "").trim();
       if (!value) return "";
@@ -276,53 +206,6 @@
         document.getElementById("prayers").textContent =
           "The prayer board is temporarily unavailable.";
       }
-    }
-
-    function emailPrayerRequest() {
-      const emailInput = document.getElementById("prayerEmail");
-      const email = emailInput.value.trim();
-      const message = document.getElementById("prayerMessage").value.trim();
-      if (!email || !emailInput.checkValidity()) {
-        alert("Please enter a valid email address.");
-        return;
-      }
-      if (!message) {
-        alert("Please enter your prayer request.");
-        return;
-      }
-
-      const subject = `Daily Bread prayer request — ${types[type]}`;
-      const body = [
-        "Prayer request for the Daily Bread community",
-        `Name: ${customerName}`,
-        `Type: ${types[type]}`,
-        `Email: ${email}`,
-        "",
-        message
-      ].join("\n");
-      const mailto = `mailto:weekrendproject@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      const gmailURL = new URL("https://mail.google.com/mail/");
-      gmailURL.searchParams.set("view", "cm");
-      gmailURL.searchParams.set("fs", "1");
-      gmailURL.searchParams.set("to", "weekrendproject@gmail.com");
-      gmailURL.searchParams.set("su", subject);
-      gmailURL.searchParams.set("body", body);
-
-      const status = document.getElementById("emailStatus");
-      status.textContent = "Your email app should open a draft. Press Send there to deliver it. If nothing opens, use the Gmail link below.";
-      const gmailFallback = document.getElementById("gmailFallback");
-      gmailFallback.href = gmailURL.toString();
-      gmailFallback.hidden = false;
-
-      window.location.href = mailto;
-    }
-
-    if (personalizedVisit) {
-      document.getElementById("emailForm").hidden = false;
-      document.getElementById("identity").textContent =
-        `${customerName} · ${types[type]}${params.get("product") ? " · " + params.get("product") : ""}`;
-    } else {
-      document.getElementById("readonlyNote").hidden = false;
     }
 
     loadBoard();
