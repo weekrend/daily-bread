@@ -176,7 +176,6 @@ body {
   <div class="footer" id="footer">Come back tomorrow for your Daily Bread 🌾</div>
 
   <button id="shareBtn" onclick="sharePage()" class="share-btn">Share</button>
-  <button id="prayingBoardBtn" onclick="openPrayingBoard()" class="share-btn">Praying Board</button>
   <div class="footer-brand">
     <div class="brand-top">
       <img src="assets/logo.png"> <span>Weekrend Project</span>
@@ -333,7 +332,6 @@ if(sharedMode){
   // Hide unnecessary
   document.getElementById("name").style.display = "none";
   document.getElementById("shareBtn").style.display = "none";
-  document.getElementById("prayingBoardBtn").style.display = "none";
   document.getElementById("footer").style.display = "none";
 
   document.getElementById("ctaCard").style.display = "block";
@@ -606,21 +604,6 @@ async function sharePage() {
   }
 }
 window.sharePage = sharePage;
-
-function openPrayingBoard() {
-  const url = new URL("praying.html", window.location.href);
-  url.searchParams.set("from", "customer");
-  url.searchParams.set("type", type);
-  url.searchParams.set("product", product);
-  if (!notPersonalized && name) {
-    url.searchParams.set("personalized", "1");
-    url.searchParams.set("name", name);
-  } else {
-    url.searchParams.set("personalized", "0");
-  }
-  window.location.href = url.toString();
-}
-window.openPrayingBoard = openPrayingBoard;
 
 // /* SHARED MODE */
 // if(sharedBy){
